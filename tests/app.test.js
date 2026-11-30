@@ -1,5 +1,5 @@
 const request = require('supertest');
-const { criarApp } = require('../src/app');
+const { criarApp, TAMANHO_MAXIMO_TITULO } = require('../src/app');
 
 describe('API de tarefas', () => {
   let app;
@@ -26,6 +26,22 @@ describe('API de tarefas', () => {
   test('recusa tarefa sem título', async () => {
     const res = await request(app).post('/tarefas').send({ titulo: '   ' });
     expect(res.status).toBe(400);
+  });
+
+  test('aceita título com exatamente o tamanho máximo', async () => {
+    const titulo = 'a'.repeat(TAMANHO_MAXIMO_TITULO);
+    const res = await request(app).post('/tarefas').send({ titulo });
+    expect(res.status).toBe(201);
+    expect(res.body.titulo).toHaveLength(100);
+  });
+
+  test('recusa título acima de 100 caracteres e não cria a tarefa', async () => {
+    const res = await request(app).post('/tarefas').send({ titulo: 'a'.repeat(101) });
+    expect(res.status).toBe(400);
+    expect(res.body.erro).toMatch(/no máximo 100 caracteres/);
+
+    const lista = await request(app).get('/tarefas');
+    expect(lista.body).toHaveLength(0);
   });
 
   test('conclui uma tarefa', async () => {

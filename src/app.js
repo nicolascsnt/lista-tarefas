@@ -1,5 +1,7 @@
 const express = require('express');
 
+const TAMANHO_MAXIMO_TITULO = 100;
+
 function criarApp() {
   const app = express();
   app.use(express.json());
@@ -19,6 +21,11 @@ function criarApp() {
     const { titulo } = req.body || {};
     if (!titulo || typeof titulo !== 'string' || !titulo.trim()) {
       return res.status(400).json({ erro: 'O campo "titulo" é obrigatório.' });
+    }
+    if (titulo.trim().length > TAMANHO_MAXIMO_TITULO) {
+      return res
+        .status(400)
+        .json({ erro: `O campo "titulo" deve ter no máximo ${TAMANHO_MAXIMO_TITULO} caracteres.` });
     }
     const tarefa = { id: proximoId++, titulo: titulo.trim(), concluida: false };
     tarefas.push(tarefa);
@@ -42,4 +49,4 @@ function criarApp() {
   return app;
 }
 
-module.exports = { criarApp };
+module.exports = { criarApp, TAMANHO_MAXIMO_TITULO };
